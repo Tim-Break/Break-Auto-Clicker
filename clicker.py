@@ -1,14 +1,18 @@
 import tkinter as tk
 import tkinter.ttk as ttk
+#from PIL import Image, ImageTk  # pip install pillow
 
-import pyautogui as pag # pip install pyautogui
+#import pyautogui as pag # pip install pyautogui
+from pynput import keyboard, mouse  # pip install pynput
 import threading as thr
 import time
 
 
 class Clicker:
+    __buttons = [mouse.Button.left, mouse.Button.middle, mouse.Button.right]
     def __init__(self):
-        self.__is_clicking = False
+        self.is_clicking = False
+        self.__controller = mouse.Controller()
 
         self.mouse_button = 0
 
@@ -17,29 +21,33 @@ class Clicker:
 
         self.click_count = -1
 
-        self.click_location = (None, None)
+        self.click_location = None
 
     def start_clicker(self):
-        self.__is_clicking = True
-        thr.Thread(target=self.__clicker(), name="Clicker Thread").start()
+        self.is_clicking = True
+        thr.Thread(target=self.__clicker, name="Clicker Thread").start()
 
     def stop_clicker(self):
-        self.__is_clicking = False
+        self.is_clicking = False
 
     def __clicker(self):
         dur = self.click_duration / 1000
         itv = self.click_interval / 1000
         count = 0
-        while self.__is_clicking and (self.click_count == -1 or count < self.click_count):
-            pag.mouseDown(self.click_location[0],
-                          self.click_location[1],
-                          self.mouse_button)
+        while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+            #pag.mouseDown(self.click_location[0],
+            #              self.click_location[1],
+            #              self.mouse_button)
+            if self.click_location is not None: self.__controller.position = self.click_location
+            self.__controller.press(Clicker.__buttons[self.mouse_button])
             time.sleep(dur)
-            pag.mouseUp(self.click_location[0],
-                        self.click_location[1],
-                        self.mouse_button)
+            #pag.mouseUp(self.click_location[0],
+            #            self.click_location[1],
+            #            self.mouse_button)
+            self.__controller.release(Clicker.__buttons[self.mouse_button])
+            count+=1
             time.sleep(itv)
-        self.__is_clicking = False
+        self.is_clicking = False
 
 
 class App(tk.Tk):
@@ -48,7 +56,12 @@ class App(tk.Tk):
 
         self.title("Break Auto Clicker")
 
+        self.help_image = tk.PhotoImage("assets/help_img.png")
+
         self.clicker = Clicker()
+        self.klstnr = keyboard.Listener(on_press=self.__press).start()
+        self.binding = False
+        self._bind = keyboard.Key.f6
 
         self.settings_frame = ttk.Labelframe(self, text="Settings")
 
@@ -80,9 +93,13 @@ class App(tk.Tk):
         self.dur_entry.insert(0, "1000")
         self.dur_entry.grid(row=2, column=1)
 
-        self.settings_frame.grid(padx=10, pady=10, row=0, column=0, columnspan=2)
+        self.settings_frame.grid(padx=10, pady=10, row=0, column=0, columnspan=1)
 
-        
+        self.bind_button = ttk.Button(self, text="Bind start/stop button (F6)", command=lambda: setattr(self, 'binding', True))
+        self.bind_button.grid(row=1, column=0)
+
+        self.help_img = ttk.Label(self, image=self.help_image)
+        self.help_img.grid(row=2, column=0, sticky="nsew")
 
         self.mainloop()
 
@@ -91,6 +108,28 @@ class App(tk.Tk):
 
     def __num_entry_validate(self, c):
         return c=="" or c.isdigit()
+
+    def __press(self, key):
+        #print(self.__key2str(key).upper(), self.binding)
+        if self.binding:
+            self._bind = key
+            self.binding = False
+            self.bind_button.config(text=f"Bind start/stop button ({self.__key2str(key).upper()})")
+        else:
+            if key == self._bind:
+                #print(self.clicker.is_clicking)
+                if self.clicker.is_clicking:
+                    #print("Stop")
+                    self.clicker.stop_clicker()
+                else:
+                    #print("Start")
+                    self.clicker.start_clicker()
+    
+    def __key2str(self, key):
+        if isinstance(key, keyboard.KeyCode):
+            return key.char if key.char else key.name
+        else:
+            return key.name
 
 
 if __name__ == "__main__":
