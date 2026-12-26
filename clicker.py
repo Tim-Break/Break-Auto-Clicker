@@ -53,13 +53,15 @@ class Clicker:
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
+        self.protocol("WM_DELETE_WINDOW", self.__destroy)
 
         self.title("Break Auto Clicker")
 
-        self.help_image = tk.PhotoImage("assets/help_img.png")
+        self.help_image = tk.PhotoImage(file="assets/help_img.png")
 
         self.clicker = Clicker()
-        self.klstnr = keyboard.Listener(on_press=self.__press).start()
+        self.klstnr = keyboard.Listener(on_press=self.__press)
+        self.klstnr.start()
         self.binding = False
         self._bind = keyboard.Key.f6
 
@@ -73,7 +75,7 @@ class App(tk.Tk):
                                                 width=10, state="readonly")
         self.mouse_button_choice.current(0)
         #self.mouse_button_choice.bind("<<ComboboxSelected>>", self.__mbc_value_reader)
-        self.mouse_button_choice.grid(row=0, column=1)
+        self.mouse_button_choice.grid(row=0, column=1, sticky="e")
 
         self.itv_label = ttk.Label(self.settings_frame, text="Click interval(ms):")
         self.itv_label.grid(row=1, column=0, padx=(0, 20), sticky="w")
@@ -82,7 +84,7 @@ class App(tk.Tk):
         itv_vcmd = (self.itv_entry.register(self.__num_entry_validate), "%P")
         self.itv_entry.config(validatecommand=itv_vcmd)
         self.itv_entry.insert(0, "1000")
-        self.itv_entry.grid(row=1, column=1)
+        self.itv_entry.grid(row=1, column=1, sticky="e")
 
         self.dur_label = ttk.Label(self.settings_frame, text="Click duration(ms):")
         self.dur_label.grid(row=2, column=0, padx=(0, 20), sticky="w")
@@ -91,17 +93,21 @@ class App(tk.Tk):
         dur_vcmd = (self.dur_entry.register(self.__num_entry_validate), "%P")
         self.dur_entry.config(validatecommand=dur_vcmd)
         self.dur_entry.insert(0, "1000")
-        self.dur_entry.grid(row=2, column=1)
+        self.dur_entry.grid(row=2, column=1, sticky="e")
 
-        self.settings_frame.grid(padx=10, pady=10, row=0, column=0, columnspan=1)
+        self.settings_frame.grid(padx=10, pady=10, row=0, column=0, columnspan=1, sticky="nsew")
 
-        self.bind_button = ttk.Button(self, text="Bind start/stop button (F6)", command=lambda: setattr(self, 'binding', True))
-        self.bind_button.grid(row=1, column=0)
+        self.bind_button = ttk.Button(self, text="Bind start/stop button (F6)", command=self.__start_binding)
+        self.bind_button.grid(row=1, column=0, sticky="nsew")
 
         self.help_img = ttk.Label(self, image=self.help_image)
         self.help_img.grid(row=2, column=0, sticky="nsew")
 
+        self.after(10, self.__update_title)
         self.mainloop()
+        #while True:
+        #    self.title("Break Auto Clicker" + (" - Clicking" if self.clicker.is_clicking else ""))
+        #    self.update()
 
     #def __mbc_value_reader(self, e):
     #    self.clicker.mouse_button = self.mbc_values.index(self.mouse_button_choice.get())
@@ -123,16 +129,29 @@ class App(tk.Tk):
                     self.clicker.stop_clicker()
                 else:
                     #print("Start")
-                    self.clicker.click_interval = int(self.itv_entry.get())
-                    self.clicker.click_duration = int(self.dur_entry.get())
+                    self.clicker.click_interval = int(self.itv_entry.get() or "0")
+                    self.clicker.click_duration = int(self.dur_entry.get() or "0")
                     self.clicker.mouse_button = self.mbc_values.index(self.mouse_button_choice.get())
                     self.clicker.start_clicker()
+
+    def __start_binding(self):
+        self.binding = True
+        self.bind_button.config(text="Press any key...")        
     
     def __key2str(self, key):
         if isinstance(key, keyboard.KeyCode):
             return key.char if key.char else key.name
         else:
             return key.name
+
+    def __update_title(self):
+        self.title("Break Auto Clicker" + (" - Clicking" if self.clicker.is_clicking else ""))
+        self.after(10, self.__update_title)
+
+    def __destroy(self):
+        self.klstnr.stop()
+        self.clicker.stop_clicker()
+        super().destroy()
 
 
 if __name__ == "__main__":
