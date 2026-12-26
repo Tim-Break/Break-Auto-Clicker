@@ -123,6 +123,9 @@ class App(tk.Tk):
                     self.clicker.stop_clicker()
                 else:
                     #print("Start")
+                    self.clicker.click_interval = int(self.itv_entry.get())
+                    self.clicker.click_duration = int(self.dur_entry.get())
+                    self.clicker.mouse_button = self.mbc_values.index(self.mouse_button_choice.get())
                     self.clicker.start_clicker()
     
     def __key2str(self, key):
