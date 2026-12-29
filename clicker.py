@@ -523,19 +523,19 @@ class App(tk.Tk):
                                         font=("Arial", 10, "underline"),
                                         cursor="hand2")
         self.github_link_lbl.bind("<Button-1>", lambda e: self.open_link(GITHUB_LINK))
-        self.github_link_lbl.grid(row=4, column=0, sticky="nsew")
+        self.github_link_lbl.grid(row=4, column=0)
 
         self.license_lbl = tk.Label(self, text="License", justify="center", anchor="center",
                                      fg="#0000EE",
                                      font=("Arial", 10, "underline"),
                                      cursor="hand2")
         self.license_lbl.bind("<Button-1>", self.show_license)
-        self.license_lbl.grid(row=5, column=0, sticky="nsew")
+        self.license_lbl.grid(row=5, column=0)
 
         self.ver_lbl = ttk.Label(self, text=f"v{VERSION[1]}",
                                 justify="right", anchor="e",
                                 font=("Arial", 8))
-        self.ver_lbl.grid(row=6, column=0, sticky="nsew")
+        self.ver_lbl.grid(row=6, column=0, sticky="e")
 
         self.after(1, self.check_for_updates)
         self.after(10, self.update_title)
