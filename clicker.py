@@ -596,7 +596,6 @@ class App(tk.Tk):
     
     def __key2str(self, key):
         if isinstance(key, keyboard.KeyCode):
-            print(hasattr(key, "name"))
             if key.char:
                 return key.char
             if hasattr(key, "name"):
