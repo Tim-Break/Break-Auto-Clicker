@@ -58,7 +58,7 @@ class Clicker:
         dur = self.click_duration / 1000
         itv = self.click_interval / 1000
         count = 0
-
+        # TODO: implement ±
         if isinstance(self.button, mouse.Button):
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
                 if self.click_location is not None: self.__mouse_controller.position = self.click_location
