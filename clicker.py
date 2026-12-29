@@ -5,8 +5,11 @@ import tkinter.messagebox as msb
 from pynput import keyboard, mouse  # pip install pynput
 import threading as thr
 import time, webbrowser
+import random as rnd
 
 
+GITHUB_LINK = "https://github.com/Tim-Break/Break-Auto-Clicker"
+RELEASES_LINK = "https://github.com/Tim-Break/Break-Auto-Clicker/releases"
 LICENSE = """MIT License
 
 Copyright (c) 2026 Tim Break
@@ -30,6 +33,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 """
 
+VERSION = (0, "0.0.0")
+
 
 class Clicker:
     def __init__(self):
@@ -42,10 +47,17 @@ class Clicker:
 
         self.click_interval = 1000
         self.click_duration = 1000
+        self.interval_variation = 0
+        self.duration_variation = 0
 
         self.click_count = -1
 
         self.click_location = None
+
+        self.idx = 0
+
+        self.seedd = rnd.randint(0, 100000)
+        self.seedi = rnd.randint(0, 100000)
 
     def start_clicker(self):
         self.is_clicking = True
@@ -54,11 +66,296 @@ class Clicker:
     def stop_clicker(self):
         self.is_clicking = False
 
+    def __hash(self, seed):
+        h = self.idx * 324611982475
+        h *= seed * 3471233858
+        h ^= h << 12
+        h *= 1247187
+        h ^= h << 14
+        h *= 8936232
+
+        self.idx+=1
+
+        return (h & 0xffff) / 32767.5 - 1
+
     def __clicker(self):
+        if self.click_duration == 0:
+            if self.click_interval == 0:
+                if self.duration_variation == 0:
+                    if self.interval_variation == 0:
+                        self.__clicker0000()
+                    else:
+                        self.__clicker0001()
+                else:
+                    if self.interval_variation == 0:
+                        self.__clicker0010()
+                    else:
+                        self.__clicker0011()
+            else:
+                if self.duration_variation == 0:
+                    if self.interval_variation == 0:
+                        self.__clicker0100()
+                    else:
+                        self.__clicker0101()
+                else:
+                    if self.interval_variation == 0:
+                        self.__clicker0110()
+                    else:
+                        self.__clicker0111()
+        else:
+            if self.click_interval == 0:
+                if self.duration_variation == 0:
+                    if self.interval_variation == 0:
+                        self.__clicker1000()
+                    else:
+                        self.__clicker1001()
+                else:
+                    if self.interval_variation == 0:
+                        self.__clicker1010()
+                    else:
+                        self.__clicker1011()
+            else:
+                if self.duration_variation == 0:
+                    if self.interval_variation == 0:
+                        self.__clicker1100()
+                    else:
+                        self.__clicker1101()
+                else:
+                    if self.interval_variation == 0:
+                        self.__clicker1110()
+                    else:
+                        self.__clicker1111()
+        self.is_clicking = False
+
+    def __clamp_positive(self, x):
+        return max(0, x)
+
+    # for optimization
+    # __clicker[click_duration==0][click_interval==0][duration_variation==0][interval_variation==0]
+    def __clicker0000(self):
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                self.__mouse_controller.release(self.button)
+                count+=1
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                self.__keyboard_controller.release(self.button)
+                count+=1
+
+    def __clicker0001(self):
+        itv_var = self.interval_variation / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                self.__mouse_controller.release(self.button)
+                count+=1
+                time.sleep(abs(itv_var * self.__hash(self.seedi)))
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                self.__keyboard_controller.release(self.button)
+                count+=1
+                time.sleep(abs(itv_var * self.__hash(self.seedi)))
+
+    def __clicker0010(self):
+        dur_var = self.duration_variation / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                time.sleep(abs(dur_var * self.__hash(self.seedd)))
+                self.__mouse_controller.release(self.button)
+                count+=1
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                time.sleep(abs(dur_var * self.__hash(self.seedd)))
+                self.__keyboard_controller.release(self.button)
+                count+=1
+
+    def __clicker0011(self):
+        dur_var = self.duration_variation / 1000
+        itv_var = self.interval_variation / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                time.sleep(abs(dur_var * self.__hash(self.seedd)))
+                self.__mouse_controller.release(self.button)
+                count+=1
+                time.sleep(abs(itv_var * self.__hash(self.seedi)))
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                time.sleep(abs(dur_var * self.__hash(self.seedd)))
+                self.__keyboard_controller.release(self.button)
+                count+=1
+                time.sleep(abs(itv_var * self.__hash(self.seedi)))
+
+    def __clicker0100(self):
+        itv = self.click_interval / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                self.__mouse_controller.release(self.button)
+                count+=1
+                time.sleep(itv)
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                self.__keyboard_controller.release(self.button)
+                count+=1
+                time.sleep(itv)
+
+    def __clicker0101(self):
+        itv = self.click_interval / 1000
+        itv_var = self.interval_variation / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                self.__mouse_controller.release(self.button)
+                count+=1
+                time.sleep(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi)))
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                self.__keyboard_controller.release(self.button)
+                count+=1
+                time.sleep(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi)))
+
+    def __clicker0110(self):
+        itv = self.click_interval / 1000
+        dur_var = self.duration_variation / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                time.sleep(abs(dur_var * self.__hash(self.seedd)))
+                self.__mouse_controller.release(self.button)
+                count+=1
+                time.sleep(itv)
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                time.sleep(abs(dur_var * self.__hash(self.seedd)))
+                self.__keyboard_controller.release(self.button)
+                count+=1
+                time.sleep(itv)
+
+    def __clicker0111(self):
+        itv = self.click_interval / 1000
+        dur_var = self.duration_variation / 1000
+        itv_var = self.interval_variation / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                time.sleep(abs(dur_var * self.__hash(self.seedd)))
+                self.__mouse_controller.release(self.button)
+                count+=1
+                time.sleep(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi)))
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                time.sleep(abs(dur_var * self.__hash(self.seedd)))
+                self.__keyboard_controller.release(self.button)
+                count+=1
+                time.sleep(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi)))
+
+    def __clicker1000(self):
+        dur = self.click_duration / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                time.sleep(dur)
+                self.__mouse_controller.release(self.button)
+                count+=1
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                time.sleep(dur)
+                self.__keyboard_controller.release(self.button)
+                count+=1
+
+    def __clicker1001(self):
+        dur = self.click_duration / 1000
+        itv_var = self.interval_variation / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                time.sleep(dur)
+                self.__mouse_controller.release(self.button)
+                count+=1
+                time.sleep(abs(itv_var * self.__hash(self.seedi)))
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                time.sleep(dur)
+                self.__keyboard_controller.release(self.button)
+                count+=1
+                time.sleep(abs(itv_var * self.__hash(self.seedi)))
+
+    def __clicker1010(self):
+        dur = self.click_duration / 1000
+        dur_var = self.duration_variation / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                time.sleep(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd)))
+                self.__mouse_controller.release(self.button)
+                count+=1
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                time.sleep(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd)))
+                self.__keyboard_controller.release(self.button)
+                count+=1
+
+    def __clicker1011(self):
+        dur = self.click_duration / 1000
+        dur_var = self.duration_variation / 1000
+        itv_var = self.interval_variation / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                time.sleep(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd)))
+                self.__mouse_controller.release(self.button)
+                count+=1
+                time.sleep(abs(itv_var * self.__hash(self.seedi)))
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                time.sleep(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd)))
+                self.__keyboard_controller.release(self.button)
+                count+=1
+                time.sleep(abs(itv_var * self.__hash(self.seedi)))
+
+    def __clicker1100(self):
         dur = self.click_duration / 1000
         itv = self.click_interval / 1000
         count = 0
-        # TODO: implement ±
         if isinstance(self.button, mouse.Button):
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
                 if self.click_location is not None: self.__mouse_controller.position = self.click_location
@@ -74,8 +371,70 @@ class Clicker:
                 self.__keyboard_controller.release(self.button)
                 count+=1
                 time.sleep(itv)
-        
-        self.is_clicking = False
+
+    def __clicker1101(self):
+        dur = self.click_duration / 1000
+        itv = self.click_interval / 1000
+        itv_var = self.interval_variation / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                time.sleep(dur)
+                self.__mouse_controller.release(self.button)
+                count+=1
+                time.sleep(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi)))
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                time.sleep(dur)
+                self.__keyboard_controller.release(self.button)
+                count+=1
+                time.sleep(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi)))
+
+    def __clicker1110(self):
+        dur = self.click_duration / 1000
+        itv = self.click_interval / 1000
+        dur_var = self.duration_variation / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                time.sleep(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd)))
+                self.__mouse_controller.release(self.button)
+                count+=1
+                time.sleep(itv)
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                time.sleep(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd)))
+                self.__keyboard_controller.release(self.button)
+                count+=1
+                time.sleep(itv)
+
+    def __clicker1111(self):
+        dur = self.click_duration / 1000
+        itv = self.click_interval / 1000
+        dur_var = self.duration_variation / 1000
+        itv_var = self.interval_variation / 1000
+        count = 0
+        if isinstance(self.button, mouse.Button):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                if self.click_location is not None: self.__mouse_controller.position = self.click_location
+                self.__mouse_controller.press(self.button)
+                time.sleep(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd)))
+                self.__mouse_controller.release(self.button)
+                count+=1
+                time.sleep(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi)))
+        elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
+            while self.is_clicking and (self.click_count == -1 or count < self.click_count):
+                self.__keyboard_controller.press(self.button)
+                time.sleep(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd)))
+                self.__keyboard_controller.release(self.button)
+                count+=1
+                time.sleep(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi)))
 
 
 class App(tk.Tk):
@@ -107,7 +466,7 @@ class App(tk.Tk):
 
         self.settings_frame = ttk.Labelframe(self, text="Settings")
 
-        self.bc_label = ttk.Label(self.settings_frame, text="Button:")
+        self.bc_label = ttk.Label(self.settings_frame, text="Key:")
         self.bc_label.grid(row=0, column=0, padx=(0, 20), sticky="w")
         self.bc_button = ttk.Button(self.settings_frame, text="Choose key/button (MOUSE LEFT)",
                                     width=40, command=self.start_choosing)
@@ -163,7 +522,7 @@ class App(tk.Tk):
                                         fg="#0000EE",
                                         font=("Arial", 10, "underline"),
                                         cursor="hand2")
-        self.github_link_lbl.bind("<Button-1>", self.open_github_link)
+        self.github_link_lbl.bind("<Button-1>", lambda e: self.open_link(GITHUB_LINK))
         self.github_link_lbl.grid(row=4, column=0, sticky="nsew")
 
         self.license_lbl = tk.Label(self, text="License", justify="center", anchor="center",
@@ -173,6 +532,12 @@ class App(tk.Tk):
         self.license_lbl.bind("<Button-1>", self.show_license)
         self.license_lbl.grid(row=5, column=0, sticky="nsew")
 
+        self.ver_lbl = ttk.Label(self, text=f"v{VERSION[1]}",
+                                justify="right", anchor="e",
+                                font=("Arial", 8))
+        self.ver_lbl.grid(row=6, column=0, sticky="nsew")
+
+        self.after(1, self.check_for_updates)
         self.after(10, self.update_title)
         self.mainloop()
 
@@ -197,6 +562,8 @@ class App(tk.Tk):
                 else:
                     self.clicker.click_interval = int(self.itv_entry.get() or "0")
                     self.clicker.click_duration = int(self.dur_entry.get() or "0")
+                    self.clicker.interval_variation = int(self.itv_var_entry.get() or "0")
+                    self.clicker.duration_variation = int(self.dur_var_entry.get() or "0")
                     self.clicker.start_clicker()
 
     def click(self, i1, i2, button, pressed):
@@ -213,6 +580,8 @@ class App(tk.Tk):
                 else:
                     self.clicker.click_interval = int(self.itv_entry.get() or "0")
                     self.clicker.click_duration = int(self.dur_entry.get() or "0")
+                    self.clicker.interval_variation = int(self.itv_var_entry.get() or "0")
+                    self.clicker.duration_variation = int(self.dur_var_entry.get() or "0")
                     self.clicker.start_clicker()
 
     def start_binding(self):
@@ -264,12 +633,35 @@ class App(tk.Tk):
             self.is_iconNtitle_clicking = not self.is_iconNtitle_clicking
         self.after(10, self.update_title)
 
-    def open_github_link(self, e):
-        if not webbrowser.open("https://github.com/Tim-Break/Break-Auto-Clicker"):
-            msb.showerror("Unable to open link", "Something went wrong. Try open this link manually\nhttps://github.com/Tim-Break/Break-Auto-Clicker")
+    def open_link(self, link):
+        if not webbrowser.open(link):
+            msb.showerror("Unable to open link", f"Something went wrong. Try open this link manually\n{link}")
 
     def show_license(self, e):
         msb.showinfo("License", LICENSE)
+
+    def check_for_updates(self):
+        # TODO: get lastest version from internet
+        last_ver = (0, "0.0.0")
+
+        if VERSION[0] < last_ver[0]:
+            t = tk.Toplevel(self)
+            t.title("New version available!")
+            t.resizable(False, False)
+            t.focus()
+            lbl = ttk.Label(t, text=f"You using version {VERSION[1]}, but lastest is {last_ver[1]}.\n"
+                            +"It's recommended to use lastest version.\n"
+                            +"If you want, you can download lastest version from this page:")
+            lbl.pack(padx=10, pady=(10,0), anchor="w")
+            link = tk.Label(t, text=RELEASES_LINK, justify="center", anchor="center",
+                            fg="#0000EE",
+                            font=("Arial", 10, "underline"),
+                            cursor="hand2")
+            link.bind("<Button-1>", lambda e: self.open_link(RELEASES_LINK))
+            link.pack(padx=10, anchor="w")
+            skip_btn = ttk.Button(t, text="Skip", command=lambda: t.destroy())
+            skip_btn.pack(padx=10, pady=10, anchor="e")
+            t.mainloop()
 
     def destroy(self):
         self.klstnr.stop()
