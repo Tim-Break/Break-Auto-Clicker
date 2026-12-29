@@ -68,7 +68,7 @@ class Clicker:
 
     def stop_clicker(self):
         self.__stop_event.set()
-        self.is_clicking = False
+        #self.is_clicking = False
 
     def __hash(self, seed):
         h = self.idx * 324611982475 + seed * 3471233858 + 123473642
@@ -128,7 +128,6 @@ class Clicker:
                         self.__clicker1110()
                     else:
                         self.__clicker1111()
-        print("Done")
         if isinstance(self.button, mouse.Button):
             self.__mouse_controller.release(self.button)
         elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
@@ -245,14 +244,14 @@ class Clicker:
                 self.__mouse_controller.press(self.button)
                 self.__mouse_controller.release(self.button)
                 count+=1
-                if self.__stop_event.wait(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi))):
+                if self.__stop_event.wait(abs(itv + itv_var * self.__hash(self.seedi))):
                     break
         elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
                 self.__keyboard_controller.press(self.button)
                 self.__keyboard_controller.release(self.button)
                 count+=1
-                if self.__stop_event.wait(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi))):
+                if self.__stop_event.wait(abs(itv + itv_var * self.__hash(self.seedi))):
                     break
 
     def __clicker0110(self):
@@ -292,7 +291,7 @@ class Clicker:
                     break
                 self.__mouse_controller.release(self.button)
                 count+=1
-                if self.__stop_event.wait(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi))):
+                if self.__stop_event.wait(abs(itv + itv_var * self.__hash(self.seedi))):
                     break
         elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
@@ -301,7 +300,7 @@ class Clicker:
                     break
                 self.__keyboard_controller.release(self.button)
                 count+=1
-                if self.__stop_event.wait(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi))):
+                if self.__stop_event.wait(abs(itv + itv_var * self.__hash(self.seedi))):
                     break
 
     def __clicker1000(self):
@@ -355,14 +354,14 @@ class Clicker:
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
                 if self.click_location is not None: self.__mouse_controller.position = self.click_location
                 self.__mouse_controller.press(self.button)
-                if self.__stop_event.wait(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd))):
+                if self.__stop_event.wait(abs(dur + dur_var * self.__hash(self.seedd))):
                     break
                 self.__mouse_controller.release(self.button)
                 count+=1
         elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
                 self.__keyboard_controller.press(self.button)
-                if self.__stop_event.wait(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd))):
+                if self.__stop_event.wait(abs(dur + dur_var * self.__hash(self.seedd))):
                     break
                 self.__keyboard_controller.release(self.button)
                 count+=1
@@ -376,7 +375,7 @@ class Clicker:
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
                 if self.click_location is not None: self.__mouse_controller.position = self.click_location
                 self.__mouse_controller.press(self.button)
-                if self.__stop_event.wait(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd))):
+                if self.__stop_event.wait(abs(dur + dur_var * self.__hash(self.seedd))):
                     break
                 self.__mouse_controller.release(self.button)
                 count+=1
@@ -385,7 +384,7 @@ class Clicker:
         elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
                 self.__keyboard_controller.press(self.button)
-                if self.__stop_event.wait(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd))):
+                if self.__stop_event.wait(abs(dur + dur_var * self.__hash(self.seedd))):
                     break
                 self.__keyboard_controller.release(self.button)
                 count+=1
@@ -429,7 +428,7 @@ class Clicker:
                     break
                 self.__mouse_controller.release(self.button)
                 count+=1
-                if self.__stop_event.wait(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi))):
+                if self.__stop_event.wait(abs(itv + itv_var * self.__hash(self.seedi))):
                     break
         elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
@@ -438,7 +437,7 @@ class Clicker:
                     break
                 self.__keyboard_controller.release(self.button)
                 count+=1
-                if self.__stop_event.wait(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi))):
+                if self.__stop_event.wait(abs(itv + itv_var * self.__hash(self.seedi))):
                     break
 
     def __clicker1110(self):
@@ -450,7 +449,7 @@ class Clicker:
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
                 if self.click_location is not None: self.__mouse_controller.position = self.click_location
                 self.__mouse_controller.press(self.button)
-                if self.__stop_event.wait(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd))):
+                if self.__stop_event.wait(abs(dur + dur_var * self.__hash(self.seedd))):
                     break
                 self.__mouse_controller.release(self.button)
                 count+=1
@@ -459,7 +458,7 @@ class Clicker:
         elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
                 self.__keyboard_controller.press(self.button)
-                if self.__stop_event.wait(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd))):
+                if self.__stop_event.wait(abs(dur + dur_var * self.__hash(self.seedd))):
                     break
                 self.__keyboard_controller.release(self.button)
                 count+=1
@@ -476,20 +475,20 @@ class Clicker:
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
                 if self.click_location is not None: self.__mouse_controller.position = self.click_location
                 self.__mouse_controller.press(self.button)
-                if self.__stop_event.wait(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd))):
+                if self.__stop_event.wait(abs(dur + dur_var * self.__hash(self.seedd))):
                     break
                 self.__mouse_controller.release(self.button)
                 count+=1
-                if self.__stop_event.wait(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi))):
+                if self.__stop_event.wait(abs(itv + itv_var * self.__hash(self.seedi))):
                     break
         elif isinstance(self.button, keyboard.Key) or isinstance(self.button, keyboard.KeyCode):
             while self.is_clicking and (self.click_count == -1 or count < self.click_count):
                 self.__keyboard_controller.press(self.button)
-                if self.__stop_event.wait(self.__clamp_positive(dur + dur_var * self.__hash(self.seedd))):
+                if self.__stop_event.wait(abs(dur + dur_var * self.__hash(self.seedd))):
                     break
                 self.__keyboard_controller.release(self.button)
                 count+=1
-                if self.__stop_event.wait(self.__clamp_positive(itv + itv_var * self.__hash(self.seedi))):
+                if self.__stop_event.wait(abs(itv + itv_var * self.__hash(self.seedi))):
                     break
 
 
@@ -513,6 +512,7 @@ class App(tk.Tk):
             self.destroy()
             msb.showerror("Fatal error", "Assets cannot be found.")
             self.destroy_()
+            return
 
         self.iconphoto(True, self.n_icon_16, self.n_icon_32, self.n_icon_64)
         self.is_iconNtitle_clicking = False
@@ -722,7 +722,6 @@ class App(tk.Tk):
             v = r.text.strip().split(" ")
             self.latest_version = (int(v[0]), v[1])
         except Exception as e:
-            print(e)
             self.latest_version = (-1,"")
 
     def check_for_version(self):
