@@ -1,5 +1,5 @@
 # BREAK AUTO CLICKER
-<img width="458" height="344" alt="Screenshot" src="https://github.com/user-attachments/assets/d74f24c8-a065-4acf-9538-d8b27830b823" />
+<img width="458" height="362" alt="SCREENSHOT" src="https://github.com/user-attachments/assets/24fbed52-d874-442f-a972-05b5cba95f12" />
 
 ### Key benefits:
 * Сonfigurable press duration
